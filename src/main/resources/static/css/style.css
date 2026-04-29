@@ -1,0 +1,56 @@
+body {
+    background-color: #f8f9fa;
+}
+
+.brand-mark {
+    display: inline-block;
+    width: 1.6rem; height: 1.6rem;
+    line-height: 1.6rem; text-align: center;
+    background-color: #0d6efd; color: white;
+    border-radius: 4px; font-weight: 700; font-size: 0.8rem;
+    margin-right: 0.25rem;
+}
+
+.navbar .nav-link.active {
+    color: #fff !important;
+    border-bottom: 2px solid #0d6efd;
+}
+
+.stat-card {
+    border-left: 4px solid #6c757d;
+}
+.stat-card.stat-primary { border-left-color: #0d6efd; }
+.stat-card.stat-warning { border-left-color: #ffc107; }
+.stat-card.stat-danger { border-left-color: #dc3545; }
+
+.score-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+}
+
+.stat-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6c757d;
+}
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 600;
+}
+
+.badge.status-PENDING   { background-color: #6c757d; }
+.badge.status-APPROVED  { background-color: #198754; }
+.badge.status-FLAGGED   { background-color: #ffc107; color: #000; }
+.badge.status-REJECTED  { background-color: #dc3545; }
+
+.badge.sev-LOW    { background-color: #0d6efd; }
+.badge.sev-MEDIUM { background-color: #fd7e14; }
+.badge.sev-HIGH   { background-color: #dc3545; }
+
+.table > :not(caption) > * > * {
+    padding: 0.5rem 0.75rem;
+}
+
+.card-header {
+    font-weight: 600;
+}

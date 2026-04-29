@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: fraud-engine
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/fraudengine}
+    username: ${DB_USERNAME:fraudengine}
+    password: ${DB_PASSWORD:fraudengine}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: true
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc.time_zone: UTC
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8080
+  error:
+    include-message: always
+
+logging:
+  level:
+    com.fraudengine: INFO
+    org.springframework.security: INFO
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+  api-docs:
+    path: /v3/api-docs
+
+app:
+  fraud:
+    alert-threshold: 50
+  security:
+    seed-admin-username: admin
+    seed-admin-password: admin123
+    seed-analyst-username: analyst
+    seed-analyst-password: analyst123

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Alert detail - Fraud Engine')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex align-items-center mb-3">
+        <a class="text-decoration-none me-2" th:href="@{/dashboard/alerts}">&larr; Alerts</a>
+        <h1 class="h3 mb-0" th:text="|Alert #${alert.id}|">Alert</h1>
+        <span class="badge ms-3" th:classappend="'sev-' + ${alert.severity}" th:text="${alert.severity}">HIGH</span>
+        <span class="badge bg-secondary ms-2" th:text="${alert.status}">NEW</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card mb-3">
+                <div class="card-header">Transaction</div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">ID</dt>
+                        <dd class="col-sm-8" th:text="${alert.transaction.id}">1</dd>
+
+                        <dt class="col-sm-4">Customer</dt>
+                        <dd class="col-sm-8" th:text="${alert.transaction.customer.fullName} + ' (' + ${alert.transaction.customer.email} + ')'">Name</dd>
+
+                        <dt class="col-sm-4">Amount</dt>
+                        <dd class="col-sm-8" th:text="${#numbers.formatDecimal(alert.transaction.amount, 1, 2)} + ' ' + ${alert.transaction.currency}">0.00</dd>
+
+                        <dt class="col-sm-4">Merchant</dt>
+                        <dd class="col-sm-8" th:text="${alert.transaction.merchant}">Merchant</dd>
+
+                        <dt class="col-sm-4">Country</dt>
+                        <dd class="col-sm-8" th:text="${alert.transaction.country}">US</dd>
+
+                        <dt class="col-sm-4">Timestamp</dt>
+                        <dd class="col-sm-8" th:text="${#temporals.format(alert.transaction.timestamp, 'yyyy-MM-dd HH:mm:ss')}">2026-01-01 12:00:00</dd>
+
+                        <dt class="col-sm-4">Risk score</dt>
+                        <dd class="col-sm-8"><strong th:text="${alert.transaction.riskScore}">85</strong></dd>
+
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8"><span class="badge" th:classappend="'status-' + ${alert.transaction.status}" th:text="${alert.transaction.status}">FLAGGED</span></dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Triggered rules</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item" th:each="e : ${evaluations}">
+                        <strong th:text="${e.rule.name}">Rule</strong>
+                        <span class="text-muted small ms-2" th:text="|weight ${e.rule.weight} • ${e.rule.ruleType}|">weight</span>
+                        <div class="text-muted small" th:text="${e.rule.description}">description</div>
+                    </li>
+                    <li class="list-group-item text-muted" th:if="${#lists.isEmpty(evaluations)}">No rules captured for this alert.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header">Triage</div>
+                <div class="card-body">
+                    <form th:action="@{|/dashboard/alerts/${alert.id}|}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label" for="status">Status</label>
+                            <select class="form-select" id="status" name="status">
+                                <option th:each="s : ${statuses}"
+                                        th:value="${s}"
+                                        th:text="${s}"
+                                        th:selected="${alert.status == s}">NEW</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="notes">Notes</label>
+                            <textarea class="form-control" id="notes" name="notes" rows="4" th:text="${alert.notes}"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Update alert</button>
+                    </form>
+
+                    <hr>
+                    <dl class="row small text-muted mb-0">
+                        <dt class="col-5">Created</dt>
+                        <dd class="col-7" th:text="${#temporals.format(alert.createdAt, 'yyyy-MM-dd HH:mm')}">2026-01-01</dd>
+                        <dt class="col-5">Last updated</dt>
+                        <dd class="col-7" th:text="${#temporals.format(alert.updatedAt, 'yyyy-MM-dd HH:mm')}">2026-01-01</dd>
+                        <dt class="col-5" th:if="${alert.resolvedBy != null}">Resolved by</dt>
+                        <dd class="col-7" th:if="${alert.resolvedBy != null}" th:text="${alert.resolvedBy}">analyst</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

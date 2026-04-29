@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Fraud Detection Engine — a Spring Boot portfolio project: rule-based transaction scoring, alerts, internal admin dashboard, REST API, Docker, tests." />
+<meta name="theme-color" content="#05070d" />
+<meta property="og:title" content="Fraud Detection Engine — Portfolio" />
+<meta property="og:description" content="Rule-based fraud scoring engine with an internal analyst dashboard. Java 21, Spring Boot, PostgreSQL, Docker, full test suite." />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<title>Fraud Detection Engine — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+<style>
+  :root {
+    --bg: #05070d;
+    --bg-2: #0a0e1a;
+    --panel: #0d1220;
+    --panel-2: #111726;
+    --border: rgba(120,160,255,0.12);
+    --border-strong: rgba(120,160,255,0.22);
+    --text: #e6ecff;
+    --text-dim: #8a94b3;
+    --accent: #4cc9ff;
+    --accent-2: #6b7cff;
+    --good: #2ee59d;
+    --warn: #ffb547;
+    --bad: #ff5d7a;
+  }
+  html, body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; }
+  body { overflow-x: hidden; }
+  .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; letter-spacing: -0.01em; }
+  .font-mono { font-family: 'JetBrains Mono', monospace; }
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(120,160,255,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(120,160,255,0.06) 1px, transparent 1px);
+    background-size: 56px 56px;
+    background-position: -1px -1px;
+  }
+  .radial-fade {
+    -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 80%);
+            mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 40%, transparent 80%);
+  }
+  .hero-vignette {
+    background:
+      radial-gradient(ellipse 60% 40% at 50% 30%, rgba(76,201,255,0.18), transparent 70%),
+      linear-gradient(to bottom, transparent 0%, transparent 50%, rgba(5,7,13,0.95) 95%),
+      linear-gradient(to right, rgba(5,7,13,0.85), transparent 18%, transparent 82%, rgba(5,7,13,0.85));
+  }
+  .accent-glow { box-shadow: 0 0 0 1px rgba(76,201,255,0.25), 0 10px 60px -10px rgba(76,201,255,0.35); }
+  .panel { background: linear-gradient(180deg, rgba(13,18,32,0.92), rgba(10,14,26,0.92)); border: 1px solid var(--border); }
+  .panel-strong { background: linear-gradient(180deg, rgba(17,23,38,0.98), rgba(11,15,26,0.98)); border: 1px solid var(--border-strong); }
+  .chip { border: 1px solid var(--border-strong); background: rgba(76,201,255,0.06); color: #b9d4ff; }
+  ::selection { background: rgba(76,201,255,0.35); color: white; }
+
+  /* 3D scene */
+  .scene { perspective: 1400px; }
+  .cube {
+    position: absolute;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .face {
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(140,180,255,0.55);
+    background:
+      linear-gradient(135deg, rgba(76,201,255,0.16), rgba(107,124,255,0.06));
+    backdrop-filter: blur(2px);
+  }
+  .face.solid {
+    background:
+      linear-gradient(135deg, rgba(76,201,255,0.28), rgba(107,124,255,0.10));
+    border-color: rgba(180,210,255,0.7);
+    box-shadow: inset 0 0 30px rgba(76,201,255,0.15);
+  }
+  .face.dim {
+    background:
+      linear-gradient(135deg, rgba(20,30,55,0.85), rgba(10,15,30,0.85));
+    border-color: rgba(120,160,255,0.35);
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #05070d; }
+  ::-webkit-scrollbar-thumb { background: #1a2235; border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: #243049; }
+
+  /* code */
+  pre.code { background: #07090f; border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.65; }
+  .tok-key { color: #c792ea; }
+  .tok-str { color: #95e6cb; }
+  .tok-num { color: #ffb547; }
+  .tok-com { color: #5b6680; font-style: italic; }
+  .tok-fn  { color: #82aaff; }
+  .tok-kw  { color: #ff79c6; }
+  .tok-typ { color: #4cc9ff; }
+  .tok-pun { color: #8a94b3; }
+
+  /* nav blur */
+  .nav-blur { background: rgba(7,10,20,0.55); backdrop-filter: saturate(140%) blur(14px); -webkit-backdrop-filter: saturate(140%) blur(14px); }
+
+  /* marquee-ish ticker */
+  @keyframes pulseDot { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+  .pulse-dot { animation: pulseDot 1.8s ease-in-out infinite; }
+
+  @keyframes scanline {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100%); }
+  }
+  .scan { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .scan::before {
+    content: ""; position: absolute; left: 0; right: 0; height: 30%;
+    background: linear-gradient(to bottom, transparent, rgba(76,201,255,0.08), transparent);
+    animation: scanline 6s linear infinite;
+  }
+
+  /* timeline rail */
+  .rail {
+    background-image: linear-gradient(to bottom, rgba(76,201,255,0.55), rgba(107,124,255,0.15) 70%, transparent);
+  }
+
+  /* button */
+  .btn-primary {
+    background: linear-gradient(180deg, #4cc9ff, #2aa9e6);
+    color: #05121d;
+    box-shadow: 0 8px 30px -10px rgba(76,201,255,0.6), inset 0 1px 0 rgba(255,255,255,0.4);
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.06); }
+
+  /* table */
+  .tbl th { color: var(--text-dim); font-weight: 500; text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .tbl td { padding: 16px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 14px; }
+  .tbl tr:last-child td { border-bottom: none; }
+  .tbl tr:hover td { background: rgba(76,201,255,0.03); }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="env,react">
+const { useEffect, useRef, useState } = React;
+
+/* ----------------------------- 3D HERO SCENE ----------------------------- */
+function Cube({ size=80, x=0, y=0, z=0, rx=0, ry=0, opacity=1, variant="line" }) {
+  const half = size / 2;
+  const faces = [
+    { t: `translateZ(${half}px)` },
+    { t: `rotateY(180deg) translateZ(${half}px)` },
+    { t: `rotateY( 90deg) translateZ(${half}px)` },
+    { t: `rotateY(-90deg) translateZ(${half}px)` },
+    { t: `rotateX( 90deg) translateZ(${half}px)` },
+    { t: `rotateX(-90deg) translateZ(${half}px)` },
+  ];
+  return (
+    <div
+      className="cube"
+      style={{
+        width: size, height: size,
+        left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)`,
+        transform: `translate(-50%,-50%) translateZ(${z}px) rotateX(${rx}deg) rotateY(${ry}deg)`,
+        opacity,
+      }}
+    >
+      {faces.map((f, i) => (
+        <div key={i} className={`face ${variant}`} style={{ width: size, height: size, transform: f.t }} />
+      ))}
+    </div>
+  );
+}
+
+function HeroScene({ scroll }) {
+  const t = scroll * 0.0008;
+  // procedural cube field
+  const cubes = [];
+  const conf = [
+    { size: 120, x: -380, y: -120, z:  40, rxBase: 18, ryBase: -12, speed: 0.7, variant: "solid" },
+    { size:  90, x:  340, y:  -60, z: -20, rxBase: -10, ryBase: 22, speed: 1.1, variant: "line" },
+    { size: 160, x: -560, y:  120, z:-120, rxBase: 24, ryBase: 30, speed: 0.5, variant: "dim" },
+    { size: 110, x:  520, y:  140, z: -80, rxBase: -28, ryBase: -16, speed: 0.9, variant: "line" },
+    { size:  70, x: -180, y: -220, z:  80, rxBase: 12, ryBase: 40, speed: 1.5, variant: "solid" },
+    { size:  60, x:  180, y:  220, z:  60, rxBase: 30, ryBase: -25, speed: 1.7, variant: "line" },
+    { size: 200, x:  -40, y:   40, z:-260, rxBase: 14, ryBase: 18, speed: 0.35, variant: "dim" },
+    { size:  50, x: -260, y:  240, z:  20, rxBase: -20, ryBase: 10, speed: 2.0, variant: "solid" },
+    { size:  45, x:  420, y: -240, z:  40, rxBase: 8,  ryBase: -30, speed: 1.9, variant: "line" },
+    { size: 140, x: -680, y:  -40, z:-160, rxBase: 6,  ryBase: 50, speed: 0.6, variant: "line" },
+    { size:  80, x:  680, y:    0, z:-100, rxBase: 22, ryBase: -40, speed: 0.85, variant: "solid" },
+  ];
+  return (
+    <div className="scene absolute inset-0">
+      {conf.map((c, i) => {
+        const phase = i * 0.7;
+        const rx = c.rxBase + Math.sin(t * c.speed + phase) * 18 + scroll * 0.04;
+        const ry = c.ryBase + Math.cos(t * c.speed * 0.8 + phase) * 22 + scroll * 0.06;
+        const yFloat = Math.sin(t * c.speed * 1.2 + phase) * 12;
+        const opacity = c.variant === "dim" ? 0.55 : 0.9;
+        return (
+          <Cube
+            key={i}
+            size={c.size}
+            x={c.x}
+            y={c.y + yFloat - scroll * 0.15}
+            z={c.z}
+            rx={rx}
+            ry={ry}
+            opacity={opacity}
+            variant={c.variant}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+/* --------------------------------- NAVBAR -------------------------------- */
+function Navbar() {
+  return (
+    <nav className="fixed top-0 left-0 right-0 z-40 nav-blur border-b border-white/5">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 h-16 flex items-center justify-between">
+        <div className="flex items-center gap-10">
+          <a href="#top" className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-md grid place-items-center accent-glow"
+                 style={{ background: "linear-gradient(135deg, #0c1426, #0a1424)" }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M12 2L3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6l-9-4z" stroke="#4cc9ff" strokeWidth="1.6"/>
+                <path d="M9 12l2 2 4-4" stroke="#4cc9ff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+              </svg>
+            </div>
+            <div className="leading-tight">
+              <div className="font-display font-semibold text-[15px]">fraud<span className="text-[color:var(--accent)]">.engine</span></div>
+              <div className="text-[10px] uppercase tracking-[0.18em] text-[color:var(--text-dim)]">v1.0 · spring boot</div>
+            </div>
+          </a>
+          <div className="hidden md:flex items-center gap-7 text-[13px] text-[color:var(--text-dim)]">
+            <a href="#features" className="hover:text-white transition">Features</a>
+            <a href="#architecture" className="hover:text-white transition">Architecture</a>
+            <a href="#pipeline" className="hover:text-white transition">Pipeline</a>
+            <a href="#rules" className="hover:text-white transition">Rules</a>
+            <a href="#api" className="hover:text-white transition">API</a>
+          </div>
+        </div>
+        <div className="flex items-center gap-3">
+          <a href="#" className="hidden sm:inline-flex items-center gap-2 text-[13px] text-[color:var(--text-dim)] hover:text-white transition">
+            <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--good)] pulse-dot"></span> Live demo
+          </a>
+          <a href="#cta" className="btn-primary inline-flex items-center gap-2 text-[13px] font-semibold rounded-lg px-3.5 py-2">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.8 10.9.6.1.8-.2.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2.9-.3 2-.4 3-.4s2.1.1 3 .4c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6 4.5-1.5 7.8-5.8 7.8-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+            View on GitHub
+          </a>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+/* --------------------------------- HERO ---------------------------------- */
+function Hero() {
+  const [scroll, setScroll] = useState(0);
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => setScroll(window.scrollY));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // ambient drift even without scroll
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let raf;
+    const loop = () => { setTick(performance.now()); raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  const ambient = tick;
+
+  const heroOpacity = Math.max(0, 1 - scroll / 480);
+
+  return (
+    <section id="top" className="relative" style={{ height: '100vh', minHeight: 720 }}>
+      {/* layered background */}
+      <div className="absolute inset-0 grid-bg radial-fade" />
+      <div className="absolute inset-0">
+        <HeroScene scroll={ambient * 0.05 + scroll * 0.6} />
+      </div>
+      <div className="absolute inset-0 hero-vignette" />
+      <div className="scan"></div>
+
+      {/* content */}
+      <div
+        className="absolute inset-0 z-10 flex items-center"
+        style={{ opacity: heroOpacity, pointerEvents: heroOpacity < 0.05 ? 'none' : 'auto' }}
+      >
+        <div className="max-w-[1280px] mx-auto w-full px-6 lg:px-10 grid lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 chip rounded-full px-3 py-1 text-[11px] font-mono uppercase tracking-[0.16em]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--accent)] pulse-dot"></span>
+              real-time risk engine
+            </div>
+            <h1 className="mt-6 font-display font-bold text-[44px] sm:text-[56px] lg:text-[72px] leading-[1.02] tracking-tight">
+              Stop fraud<br/>
+              before it<br/>
+              <span style={{
+                background: "linear-gradient(90deg, #4cc9ff 10%, #6b7cff 60%, #b08cff 100%)",
+                WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent"
+              }}>clears settlement.</span>
+            </h1>
+            <p className="mt-6 text-[16px] sm:text-[17px] text-[color:var(--text-dim)] max-w-[520px] leading-relaxed">
+              A Spring Boot fraud detection engine that ingests transactions, scores them
+              against eight configurable rules, and raises analyst alerts — all with a clean
+              layered architecture and a Testcontainers-backed E2E suite.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a href="#cta" className="btn-primary inline-flex items-center gap-2 font-semibold rounded-xl px-5 py-3 text-[14px]">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                Run the demo
+              </a>
+              <a href="#architecture" className="btn-ghost inline-flex items-center gap-2 font-medium rounded-xl px-5 py-3 text-[14px]">
+                Read the architecture
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            </div>
+            <div className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-[12px] font-mono text-[color:var(--text-dim)]">
+              <div><span className="text-white">JAVA 21</span> · spring boot 3.4</div>
+              <div><span className="text-white">POSTGRES 16</span> · flyway</div>
+              <div><span className="text-white">44 UNIT TESTS</span> + IT</div>
+              <div><span className="text-white">DOCKER</span> · one command</div>
+            </div>
+          </div>
+
+          {/* right: live console card */}
+          <div className="hidden lg:block">
+            <LiveConsole tick={ambient} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------- LIVE CONSOLE CARD --------------------------- */
+function LiveConsole({ tick }) {
+  const merchants = ["Big Spender Co", "TechBytes LLC", "Globex SA", "ZetaTrade", "Nordic Mart", "AuroraPay", "Crimson Co.", "OrbitMedia"];
+  const countries = ["BR", "US", "GB", "DE", "NG", "RU", "FR", "JP", "CA"];
+  const [rows, setRows] = useState(() => seedRows());
+  function seedRows() {
+    const r = [];
+    for (let i = 0; i < 6; i++) r.push(genRow(i));
+    return r;
+  }
+  function genRow(i) {
+    const amt = Math.round((Math.random() * 9500 + 50) * 100) / 100;
+    const score = Math.min(100, Math.round((amt > 5000 ? 60 : 0) + Math.random() * (amt > 5000 ? 40 : 55)));
+    const status = score >= 80 ? "REJECTED" : score >= 50 ? "FLAGGED" : "APPROVED";
+    return {
+      id: 1000 + Math.floor(Math.random()*9000),
+      merchant: merchants[Math.floor(Math.random()*merchants.length)],
+      country: countries[Math.floor(Math.random()*countries.length)],
+      amount: amt,
+      score,
+      status,
+      t: Date.now() - i * 4200,
+    };
+  }
+  useEffect(() => {
+    const id = setInterval(() => {
+      setRows(prev => [genRow(0), ...prev].slice(0, 6));
+    }, 2400);
+    return () => clearInterval(id);
+  }, []);
+
+  const statusColor = (s) =>
+    s === "REJECTED" ? "text-[color:var(--bad)]" :
+    s === "FLAGGED"  ? "text-[color:var(--warn)]" : "text-[color:var(--good)]";
+  const statusBg = (s) =>
+    s === "REJECTED" ? "bg-[rgba(255,93,122,0.1)] border-[rgba(255,93,122,0.3)]" :
+    s === "FLAGGED"  ? "bg-[rgba(255,181,71,0.1)] border-[rgba(255,181,71,0.3)]" :
+                       "bg-[rgba(46,229,157,0.08)] border-[rgba(46,229,157,0.25)]";
+
+  return (
+    <div className="panel-strong rounded-2xl p-1 accent-glow" style={{ transform: "perspective(1400px) rotateY(-6deg) rotateX(4deg)" }}>
+      <div className="rounded-[14px] overflow-hidden" style={{ background: "linear-gradient(180deg,#0a0e1a,#070a14)" }}>
+        {/* header */}
+        <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/5">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5d7a]/70"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#ffb547]/70"></span>
+            <span className="w-2.5 h-2.5 rounded-full bg-[#2ee59d]/70"></span>
+            <span className="font-mono text-[11px] text-[color:var(--text-dim)] ml-3">/api/transactions · stream</span>
+          </div>
+          <div className="font-mono text-[10px] text-[color:var(--text-dim)] flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--good)] pulse-dot"></span>
+            LIVE
+          </div>
+        </div>
+        {/* table */}
+        <div className="px-2 py-3">
+          <div className="grid grid-cols-[60px_1fr_50px_90px_60px_90px] gap-2 px-3 pb-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[color:var(--text-dim)] border-b border-white/5">
+            <div>id</div><div>merchant</div><div>cc</div><div className="text-right">amount</div><div className="text-right">score</div><div className="text-right">status</div>
+          </div>
+          <div className="divide-y divide-white/5">
+            {rows.map((r, i) => (
+              <div
+                key={r.id + ':' + i}
+                className="grid grid-cols-[60px_1fr_50px_90px_60px_90px] gap-2 px-3 py-2.5 font-mono text-[12px] items-center"
+                style={{ opacity: i === 0 ? 1 : 1 - i*0.08 }}
+              >
+                <div className="text-[color:var(--text-dim)]">#{r.id}</div>
+                <div className="text-white truncate">{r.merchant}</div>
+                <div className="text-[color:var(--text-dim)]">{r.country}</div>
+                <div className="text-right text-white">${r.amount.toLocaleString()}</div>
+                <div className="text-right">
+                  <span className={`${statusColor(r.status)} font-semibold`}>{r.score}</span>
+                </div>
+                <div className="text-right">
+                  <span className={`inline-block px-2 py-0.5 rounded border text-[10px] font-semibold ${statusBg(r.status)} ${statusColor(r.status)}`}>{r.status}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        {/* footer kpis */}
+        <div className="grid grid-cols-3 border-t border-white/5">
+          {[
+            { k: "Avg score", v: "46.2" },
+            { k: "Open alerts", v: "4" },
+            { k: "p99 latency", v: "38ms" },
+          ].map((s, i) => (
+            <div key={i} className="px-4 py-3 border-r last:border-r-0 border-white/5">
+              <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[color:var(--text-dim)]">{s.k}</div>
+              <div className="mt-0.5 font-display font-semibold text-[18px] text-white">{s.v}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* --------------------------- SECTION HEADER ------------------------------ */
+function SectionHead({ kicker, title, sub, id }) {
+  return (
+    <div id={id} className="max-w-[760px] mb-14">
+      <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[color:var(--accent)] mb-3">{kicker}</div>
+      <h2 className="font-display font-bold text-[34px] sm:text-[44px] leading-[1.05] tracking-tight">{title}</h2>
+      {sub && <p className="mt-4 text-[15px] sm:text-[16px] text-[color:var(--text-dim)] leading-relaxed max-w-[640px]">{sub}</p>}
+    </div>
+  );
+}
+
+/* ------------------------------- FEATURES -------------------------------- */
+function Features() {
+  const items = [
+    {
+      title: "Strategy-pattern rules",
+      desc: "Each rule is a Spring bean implementing FraudRuleStrategy. Add a new RuleType, ship a strategy, insert a row — no redeploy.",
+      icon: (<path d="M4 7h16M4 12h10M4 17h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>),
+      stat: "8", statLabel: "rules out of the box",
+    },
+    {
+      title: "0–100 risk scoring",
+      desc: "Triggered weights are summed and capped at 100. Configurable threshold drives the APPROVED / FLAGGED / REJECTED decision.",
+      icon: (<><circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.8"/><path d="M12 8v4l3 2" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></>),
+      stat: "≥50", statLabel: "raises an alert",
+    },
+    {
+      title: "Alert triage workflow",
+      desc: "NEW → IN_REVIEW → RESOLVED / FALSE_POSITIVE with severity bucketing and analyst notes recorded to the audit log.",
+      icon: (<><path d="M12 3l9 4-9 4-9-4 9-4z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/></>),
+      stat: "4", statLabel: "lifecycle states",
+    },
+    {
+      title: "Two-role security",
+      desc: "Stateless HTTP Basic for API clients, form login + sessions for the dashboard. Two SecurityFilterChains, one app context.",
+      icon: (<><rect x="5" y="11" width="14" height="9" rx="1.5" stroke="currentColor" strokeWidth="1.8"/><path d="M8 11V8a4 4 0 018 0v3" stroke="currentColor" strokeWidth="1.8"/></>),
+      stat: "ANALYST · ADMIN", statLabel: "role split", mono: true,
+    },
+    {
+      title: "Audit log, transactional",
+      desc: "Every admin/analyst write is captured in audit_log via REQUIRES_NEW so audits survive caller rollback.",
+      icon: (<><path d="M6 4h9l3 3v13H6z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/><path d="M9 11h6M9 15h6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></>),
+      stat: "REQUIRES_NEW", statLabel: "propagation", mono: true,
+    },
+    {
+      title: "OpenAPI · Swagger UI",
+      desc: "Every /api/** endpoint documented via springdoc-openapi 2.7. Browse, try, and copy curl directly from the spec.",
+      icon: (<><path d="M4 6h16v12H4z" stroke="currentColor" strokeWidth="1.8"/><path d="M8 10l-2 2 2 2M16 10l2 2-2 2M14 9l-4 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></>),
+      stat: "/swagger-ui", statLabel: "interactive docs", mono: true,
+    },
+  ];
+  return (
+    <section className="relative py-28">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
+        <SectionHead
+          id="features"
+          kicker="// what's inside"
+          title="Production patterns, portfolio scope."
+          sub="Built end-to-end as a Java backend showcase. Every layer is intentional: clean separation, real validation, real tests, real Docker."
+        />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {items.map((it, i) => (
+            <div key={i} className="panel rounded-2xl p-6 group hover:border-[color:var(--border-strong)] transition relative overflow-hidden">
+              <div className="absolute -right-10 -top-10 w-40 h-40 rounded-full opacity-0 group-hover:opacity-100 transition" style={{ background: "radial-gradient(circle, rgba(76,201,255,0.15), transparent 70%)" }}></div>
+              <div className="relative">
+                <div className="w-10 h-10 rounded-lg grid place-items-center text-[color:var(--accent)] mb-5"
+                     style={{ background: "rgba(76,201,255,0.08)", border: "1px solid rgba(76,201,255,0.2)" }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none">{it.icon}</svg>
+                </div>
+                <h3 className="font-display font-semibold text-[18px] mb-2">{it.title}</h3>
+                <p className="text-[14px] text-[color:var(--text-dim)] leading-relaxed">{it.desc}</p>
+                <div className="mt-6 pt-5 border-t border-white/5 flex items-baseline justify-between">
+                  <div className={`${it.mono ? "font-mono text-[12px]" : "font-display text-[24px] font-bold"} text-white`}>{it.stat}</div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--text-dim)]">{it.statLabel}</div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------- ARCHITECTURE ------------------------------- */
+function Architecture() {
+  const Box = ({ title, sub, accent, items, className="" }) => (
+    <div className={`panel rounded-xl p-4 ${className}`} style={accent ? { borderColor: "rgba(76,201,255,0.4)" } : undefined}>
+      <div className="flex items-center justify-between mb-2">
+        <div className="font-display text-[13px] font-semibold text-white">{title}</div>
+        {sub && <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[color:var(--text-dim)]">{sub}</div>}
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {items.map((x, i) => (
+          <span key={i} className="font-mono text-[10.5px] px-2 py-1 rounded border border-white/10 text-[color:var(--text-dim)] bg-white/[0.02]">{x}</span>
+        ))}
+      </div>
+    </div>
+  );
+
+  const Arrow = ({ vertical=false, label }) => (
+    <div className={`flex ${vertical ? "flex-col" : "flex-row"} items-center justify-center text-[color:var(--text-dim)] gap-1.5`}>
+      {label && <span className="font-mono text-[10px] uppercase tracking-[0.12em]">{label}</span>}
+      <svg width={vertical ? 14 : 28} height={vertical ? 28 : 14} viewBox={vertical ? "0 0 14 28" : "0 0 28 14"} fill="none">
+        {vertical
+          ? (<><path d="M7 0v22M2 18l5 5 5-5" stroke="#4cc9ff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.7"/></>)
+          : (<><path d="M0 7h22M18 2l5 5-5 5" stroke="#4cc9ff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" opacity="0.7"/></>)}
+      </svg>
+    </div>
+  );
+
+  return (
+    <section className="relative py-28 border-t border-white/5">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
+        <SectionHead
+          id="architecture"
+          kicker="// architecture"
+          title="One Spring context, two front doors."
+          sub="A monolith with two HTTP entry points wired into the same service layer — the dashboard runs on form login and sessions, the API runs stateless on HTTP Basic. Both flow through one fraud evaluator."
+        />
+
+        <div className="panel-strong rounded-3xl p-6 lg:p-10 relative overflow-hidden">
+          <div className="absolute inset-0 grid-bg opacity-40 pointer-events-none"></div>
+
+          <div className="relative grid lg:grid-cols-[1fr_auto_1.5fr_auto_1fr] gap-5 items-stretch">
+            {/* clients */}
+            <div className="space-y-4">
+              <Box title="Browser" sub="thymeleaf · sessions" items={["form login", "csrf on", "/dashboard/**", "/login"]} />
+              <Box title="API client" sub="stateless · basic" items={["http basic", "csrf off", "/api/**"]} />
+            </div>
+
+            <div className="hidden lg:flex flex-col items-center justify-around">
+              <Arrow />
+              <Arrow />
+            </div>
+
+            {/* core */}
+            <div className="space-y-3">
+              <div className="panel rounded-xl p-4 border-[color:var(--border-strong)]" style={{ background: "linear-gradient(180deg, rgba(76,201,255,0.06), rgba(107,124,255,0.02))" }}>
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--accent)] mb-2">service layer</div>
+                <div className="grid grid-cols-2 gap-2">
+                  {["TransactionService", "AlertService", "CustomerService", "FraudRuleService", "RiskService", "AuditService"].map(s => (
+                    <div key={s} className="font-mono text-[11px] px-2.5 py-2 rounded border border-white/10 bg-black/30 text-white">{s}</div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-center"><Arrow vertical /></div>
+
+              <div className="panel rounded-xl p-4 border-[color:var(--border-strong)]">
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--accent-2)] mb-2">FraudEvaluator · strategy pattern</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {["HighAmount","Velocity","BlockedCustomer","NewCustomerHighAmount","CountryMismatch","DeviceChange","AmountSpike","NewCountryForCustomer"].map(s => (
+                    <span key={s} className="font-mono text-[10.5px] px-2 py-1 rounded text-[#b9d4ff]" style={{ background: "rgba(76,201,255,0.08)", border: "1px solid rgba(76,201,255,0.25)"}}>{s}</span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-center"><Arrow vertical /></div>
+
+              <Box title="Spring Data JPA" sub="hibernate 6" items={["Repositories", "@Transactional", "REQUIRES_NEW (audit)", "Flyway migrations"]} accent />
+            </div>
+
+            <div className="hidden lg:flex flex-col items-center justify-center">
+              <Arrow />
+            </div>
+
+            {/* persistence */}
+            <div className="space-y-4">
+              <div className="panel rounded-xl p-4 h-full flex flex-col justify-between">
+                <div>
+                  <div className="font-display text-[13px] font-semibold mb-2">PostgreSQL 16</div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[color:var(--text-dim)] mb-3">8 tables · flyway v1–v3</div>
+                </div>
+                <div className="space-y-1.5">
+                  {[
+                    { t: "transaction", c: "tx" },
+                    { t: "fraud_rule", c: "rl" },
+                    { t: "rule_evaluation", c: "ev" },
+                    { t: "alert", c: "al" },
+                    { t: "customer", c: "cu" },
+                    { t: "audit_log", c: "au" },
+                    { t: "admin_user", c: "us" },
+                  ].map(r => (
+                    <div key={r.t} className="flex items-center justify-between font-mono text-[11px] px-2 py-1.5 rounded bg-black/30 border border-white/5">
+                      <span className="text-white">{r.t}</span>
+                      <span className="text-[color:var(--text-dim)]">{r.c}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* --------------------------- HOW IT WORKS TIMELINE ----------------------- */
+function Pipeline() {
+  const steps = [
+    { n: "01", t: "Ingest", d: "POST /api/transactions accepts a transaction. Bean Validation rejects malformed payloads at the controller boundary.", code: `POST /api/transactions
+{
+  "customerId": 1,
+  "amount": 6500.00,
+  "currency": "USD",
+  "merchant": "Big Spender Co",
+  "country": "BR",
+  "ipAddress": "203.0.113.4",
+  "deviceId": "alice-laptop"
+}` },
+    { n: "02", t: "Evaluate", d: "FraudEvaluator runs every enabled rule strategy against the transaction context. Each match returns a RuleEvaluation with the rule's weight.", code: `for (FraudRule rule : rules.findEnabled()) {
+  FraudRuleStrategy s = registry.get(rule.type());
+  RuleEvaluation r = s.evaluate(tx, ctx, rule);
+  if (r.triggered()) results.add(r);
+}` },
+    { n: "03", t: "Score", d: "Weights of triggered rules are summed and capped at 100. The score determines status; the threshold determines whether an alert is raised.", code: `int score = Math.min(100,
+  results.stream().mapToInt(RuleEvaluation::weight).sum()
+);
+Status status = score >= 80 ? REJECTED
+              : score >= threshold ? FLAGGED
+              : APPROVED;` },
+    { n: "04", t: "Alert", d: "If status ≠ APPROVED, AlertService creates an Alert with severity bucketed from the score. Severity drives the analyst's queue ordering.", code: `if (status != APPROVED) {
+  Severity sev = score >= 80 ? HIGH
+               : score >= 65 ? MEDIUM : LOW;
+  alertService.raise(tx, results, sev);
+}` },
+    { n: "05", t: "Triage", d: "Analysts move alerts NEW → IN_REVIEW → RESOLVED / FALSE_POSITIVE. Every state change writes an audit row in a separate transaction.", code: `PATCH /api/alerts/{id}
+{ "status": "RESOLVED",
+  "notes":  "Customer travelling, confirmed legit." }` },
+  ];
+  return (
+    <section className="relative py-28 border-t border-white/5">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
+        <SectionHead
+          id="pipeline"
+          kicker="// how it works"
+          title="From request to triage in five hops."
+          sub="The whole synchronous pipeline, end to end. The API returns the final status and risk score in a single round trip."
+        />
+        <div className="relative">
+          <div className="absolute left-[27px] lg:left-1/2 top-2 bottom-2 w-px rail"></div>
+          <div className="space-y-10">
+            {steps.map((s, i) => {
+              const right = i % 2 === 1;
+              return (
+                <div key={s.n} className="relative grid lg:grid-cols-2 gap-6 lg:gap-12">
+                  {/* node */}
+                  <div className="absolute left-[20px] lg:left-1/2 -translate-x-1/2 top-2 w-[14px] h-[14px] rounded-full border-2 border-[color:var(--accent)] bg-[#06080f] z-10"
+                       style={{ boxShadow: "0 0 0 5px rgba(76,201,255,0.08)" }}></div>
+                  {/* text */}
+                  <div className={`pl-12 lg:pl-0 ${right ? "lg:order-2 lg:pl-12" : "lg:pr-12 lg:text-right"}`}>
+                    <div className={`flex items-baseline gap-3 ${right ? "" : "lg:justify-end"}`}>
+                      <span className="font-mono text-[12px] text-[color:var(--accent)] tracking-[0.16em]">STEP {s.n}</span>
+                    </div>
+                    <h3 className="mt-1 font-display font-semibold text-[26px] sm:text-[30px] leading-tight">{s.t}</h3>
+                    <p className="mt-3 text-[14.5px] text-[color:var(--text-dim)] leading-relaxed max-w-[480px] lg:max-w-none">
+                      {s.d}
+                    </p>
+                  </div>
+                  {/* code */}
+                  <div className={`pl-12 lg:pl-0 ${right ? "lg:order-1 lg:pr-12" : "lg:pl-12"}`}>
+                    <pre className="code text-[12px]"><Highlight code={s.code} /></pre>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* tiny syntax highlighter for our snippets */
+function Highlight({ code }) {
+  // pretty rough — keyword/string/number/comment classes only
+  const lines = code.split("\n");
+  const tok = (line) => {
+    const out = [];
+    let rest = line;
+    // comment full-line
+    const cmIdx = rest.indexOf("//");
+    let trailingComment = "";
+    if (cmIdx >= 0) {
+      trailingComment = rest.slice(cmIdx);
+      rest = rest.slice(0, cmIdx);
+    }
+    const re = /("[^"]*"|\b(?:for|if|else|return|new|int|var|class|public|private|static|null|true|false|throw)\b|\b[A-Z][A-Za-z0-9_]*\b|\b\d+(?:\.\d+)?\b|\b[a-z][A-Za-z0-9_]*(?=\()|[{}();,.]|\S+?)/g;
+    let m, idx = 0, key = 0;
+    while ((m = re.exec(rest)) !== null) {
+      if (m.index > idx) out.push(<span key={`s${key++}`}>{rest.slice(idx, m.index)}</span>);
+      const t = m[0];
+      if (/^"/.test(t)) out.push(<span key={`s${key++}`} className="tok-str">{t}</span>);
+      else if (/^(for|if|else|return|new|int|var|class|public|private|static|null|true|false|throw)$/.test(t)) out.push(<span key={`s${key++}`} className="tok-kw">{t}</span>);
+      else if (/^[A-Z]/.test(t)) out.push(<span key={`s${key++}`} className="tok-typ">{t}</span>);
+      else if (/^\d/.test(t)) out.push(<span key={`s${key++}`} className="tok-num">{t}</span>);
+      else if (/^[a-z][A-Za-z0-9_]*$/.test(t)) out.push(<span key={`s${key++}`} className="tok-fn">{t}</span>);
+      else if (/^[{}();,.]$/.test(t)) out.push(<span key={`s${key++}`} className="tok-pun">{t}</span>);
+      else out.push(<span key={`s${key++}`}>{t}</span>);
+      idx = m.index + t.length;
+    }
+    if (idx < rest.length) out.push(<span key={`s${key++}`}>{rest.slice(idx)}</span>);
+    if (trailingComment) out.push(<span key={`c${key++}`} className="tok-com">{trailingComment}</span>);
+    return out;
+  };
+  return (
+    <code>
+      {lines.map((l, i) => (
+        <div key={i} style={{ minHeight: "1.4em" }}>
+          <span className="tok-com" style={{ display: "inline-block", width: 28, color: "#37425c" }}>{(i+1).toString().padStart(2," ")}</span>
+          {tok(l)}
+        </div>
+      ))}
+    </code>
+  );
+}
+
+/* ------------------------------- RULES TABLE ----------------------------- */
+function RulesTable() {
+  const rules = [
+    { name: "high_amount",                 type: "HIGH_AMOUNT",                 weight: 40, behavior: "Amount ≥ threshold (default 5,000)" },
+    { name: "velocity_5_per_30min",        type: "VELOCITY",                    weight: 35, behavior: "Customer has ≥ 5 txs in the last 30 minutes" },
+    { name: "blocked_customer",            type: "BLOCKED_CUSTOMER",            weight: 60, behavior: "Customer status is BLOCKED" },
+    { name: "new_customer_high_amount",    type: "NEW_CUSTOMER_HIGH_AMOUNT",    weight: 45, behavior: "Customer registered within window AND amount ≥ threshold" },
+    { name: "country_mismatch",            type: "COUNTRY_MISMATCH",            weight: 25, behavior: "Tx country differs from customer's home country" },
+    { name: "device_change",               type: "DEVICE_CHANGE",               weight: 30, behavior: "Device ID never used by this customer in the window" },
+    { name: "amount_spike_3x",             type: "AMOUNT_SPIKE",                weight: 35, behavior: "Amount ≥ multiplier × customer's recent average" },
+    { name: "new_country_for_customer",    type: "NEW_COUNTRY_FOR_CUSTOMER",    weight: 30, behavior: "Country never seen for this customer in the window" },
+  ];
+  const max = 60;
+  return (
+    <section className="relative py-28 border-t border-white/5">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
+        <SectionHead
+          id="rules"
+          kicker="// fraud rules"
+          title="Eight rules. Hot-swappable. SQL or REST."
+          sub="Rules live in the fraud_rule table. Toggle, re-weight, or add new ones via the admin API or a Flyway migration — no redeploy."
+        />
+        <div className="panel-strong rounded-2xl overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-3 border-b border-white/5">
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-[11px] text-[color:var(--text-dim)]">SELECT</span>
+              <span className="font-mono text-[11px] text-white">* FROM fraud_rule WHERE enabled = true;</span>
+            </div>
+            <span className="chip rounded-full px-2.5 py-0.5 font-mono text-[10px]">8 rows</span>
+          </div>
+          <table className="tbl w-full">
+            <thead>
+              <tr>
+                <th>Rule</th>
+                <th>Type</th>
+                <th style={{width: '28%'}}>Weight</th>
+                <th>Trigger</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rules.map(r => (
+                <tr key={r.name}>
+                  <td><span className="font-mono text-white">{r.name}</span></td>
+                  <td><span className="font-mono text-[color:var(--accent)] text-[12px]">{r.type}</span></td>
+                  <td>
+                    <div className="flex items-center gap-3">
+                      <div className="relative h-1.5 rounded-full bg-white/5 flex-1 max-w-[180px] overflow-hidden">
+                        <div className="absolute inset-y-0 left-0 rounded-full"
+                             style={{
+                               width: `${(r.weight/max)*100}%`,
+                               background: "linear-gradient(90deg, #4cc9ff, #6b7cff)",
+                             }}></div>
+                      </div>
+                      <span className="font-mono text-white text-[13px] tabular-nums">{r.weight}</span>
+                    </div>
+                  </td>
+                  <td className="text-[color:var(--text-dim)]">{r.behavior}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {/* scoring legend */}
+        <div className="mt-8 grid sm:grid-cols-3 gap-3">
+          <div className="panel rounded-xl p-5">
+            <div className="flex items-center justify-between">
+              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[color:var(--good)]">APPROVED</div>
+              <div className="font-display font-bold text-white text-[18px]">score &lt; 50</div>
+            </div>
+            <div className="mt-3 h-2 rounded-full overflow-hidden bg-white/5">
+              <div className="h-full" style={{ width: '50%', background: "linear-gradient(90deg,#2ee59d,#3ed4ff)" }}></div>
+            </div>
+            <div className="mt-3 text-[13px] text-[color:var(--text-dim)]">Pass through. No alert raised.</div>
+          </div>
+          <div className="panel rounded-xl p-5">
+            <div className="flex items-center justify-between">
+              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[color:var(--warn)]">FLAGGED</div>
+              <div className="font-display font-bold text-white text-[18px]">50 ≤ score &lt; 80</div>
+            </div>
+            <div className="mt-3 h-2 rounded-full overflow-hidden bg-white/5">
+              <div className="h-full" style={{ width: '80%', background: "linear-gradient(90deg,#ffb547,#ff8d4c)" }}></div>
+            </div>
+            <div className="mt-3 text-[13px] text-[color:var(--text-dim)]">LOW or MEDIUM alert. Held for review.</div>
+          </div>
+          <div className="panel rounded-xl p-5">
+            <div className="flex items-center justify-between">
+              <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[color:var(--bad)]">REJECTED</div>
+              <div className="font-display font-bold text-white text-[18px]">score ≥ 80</div>
+            </div>
+            <div className="mt-3 h-2 rounded-full overflow-hidden bg-white/5">
+              <div className="h-full" style={{ width: '100%', background: "linear-gradient(90deg,#ff5d7a,#ff8d4c)" }}></div>
+            </div>
+            <div className="mt-3 text-[13px] text-[color:var(--text-dim)]">HIGH alert. Hard reject + analyst queue.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------ API SNIPPETS ----------------------------- */
+function ApiSnippets() {
+  const tabs = [
+    {
+      id: "ingest",
+      label: "Ingest",
+      lang: "bash",
+      code:
+`# Score a single transaction
+curl -u admin:admin123 -X POST http://localhost:8080/api/transactions \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "customerId": 1,
+    "amount":     6500.00,
+    "currency":   "USD",
+    "merchant":   "Big Spender Co",
+    "country":    "BR",
+    "ipAddress":  "203.0.113.4",
+    "deviceId":   "alice-laptop"
+  }'`
+    },
+    {
+      id: "triage",
+      label: "Triage alert",
+      lang: "bash",
+      code:
+`# Analyst resolves an alert
+curl -u analyst:analyst123 -X PATCH http://localhost:8080/api/alerts/1 \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "status": "RESOLVED",
+    "notes":  "Confirmed legitimate. Customer travelling."
+  }'`
+    },
+    {
+      id: "summary",
+      label: "Risk summary",
+      lang: "bash",
+      code:
+`# Aggregate KPIs for the dashboard
+curl -u admin:admin123 http://localhost:8080/api/risk/summary
+
+# returns: totals, status & severity breakdowns,
+#          avg & max risk score, top triggered rules`
+    },
+    {
+      id: "rule",
+      label: "Disable a rule",
+      lang: "bash",
+      code:
+`# PUT replaces all fields — admins only
+curl -u admin:admin123 -X PUT http://localhost:8080/api/rules/1 \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "name":      "high_amount",
+    "ruleType":  "HIGH_AMOUNT",
+    "weight":    40,
+    "threshold": 5000,
+    "enabled":   false
+  }'`
+    },
+  ];
+  const [active, setActive] = useState(tabs[0].id);
+  const cur = tabs.find(t => t.id === active);
+  return (
+    <section id="api" className="relative py-28 border-t border-white/5">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
+        <div className="grid lg:grid-cols-[1fr_1.4fr] gap-12">
+          <div>
+            <SectionHead
+              kicker="// rest api"
+              title="Talk to it like a service."
+              sub="Stateless HTTP Basic, JSON in / JSON out, every endpoint documented in OpenAPI 3. Two roles: ANALYST reads & triages, ADMIN manages rules."
+            />
+            <div className="space-y-3">
+              <div className="panel rounded-xl p-4">
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--text-dim)] mb-2">Default credentials</div>
+                <div className="font-mono text-[12.5px] space-y-1.5">
+                  <div className="flex justify-between"><span className="text-white">admin</span><span className="text-[color:var(--text-dim)]">admin123 · ADMIN</span></div>
+                  <div className="flex justify-between"><span className="text-white">analyst</span><span className="text-[color:var(--text-dim)]">analyst123 · ANALYST</span></div>
+                </div>
+              </div>
+              <div className="panel rounded-xl p-4">
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--text-dim)] mb-2">Endpoints</div>
+                <div className="font-mono text-[12.5px] space-y-1.5">
+                  {[
+                    ["POST", "/api/transactions"],
+                    ["GET",  "/api/alerts"],
+                    ["PATCH","/api/alerts/{id}"],
+                    ["GET",  "/api/risk/summary"],
+                    ["GET",  "/api/rules"],
+                    ["PUT",  "/api/rules/{id}"],
+                    ["GET",  "/api/audit-logs"],
+                  ].map(([m, p]) => (
+                    <div key={p} className="flex items-center gap-3">
+                      <span className={`inline-block w-14 text-[10px] font-bold tracking-wider px-1.5 py-0.5 rounded ${
+                        m === 'GET' ? 'text-[color:var(--good)] bg-[rgba(46,229,157,0.08)]' :
+                        m === 'POST' ? 'text-[color:var(--accent)] bg-[rgba(76,201,255,0.08)]' :
+                        m === 'PATCH' ? 'text-[color:var(--warn)] bg-[rgba(255,181,71,0.08)]' :
+                        'text-[#b08cff] bg-[rgba(176,140,255,0.08)]'
+                      }`}>{m}</span>
+                      <span className="text-white">{p}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div className="panel-strong rounded-2xl overflow-hidden">
+              <div className="flex items-center gap-1 px-2 pt-2 border-b border-white/5">
+                {tabs.map(t => (
+                  <button
+                    key={t.id}
+                    onClick={() => setActive(t.id)}
+                    className={`px-3 py-2 rounded-t-lg text-[12px] font-mono transition ${
+                      active === t.id ? "text-white bg-[#0d1220]" : "text-[color:var(--text-dim)] hover:text-white"
+                    }`}>
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+              <div className="p-2 bg-[#07090f]">
+                <pre className="code text-[12.5px] !border-0 !bg-transparent !p-3"><Highlight code={cur.code} /></pre>
+              </div>
+              <div className="flex items-center justify-between px-4 py-2 border-t border-white/5 text-[11px] font-mono text-[color:var(--text-dim)]">
+                <span>200 OK · application/json</span>
+                <span className="flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[color:var(--good)]"></span> documented in /swagger-ui
+                </span>
+              </div>
+            </div>
+
+            {/* Result preview */}
+            <div className="mt-4 panel rounded-2xl p-5">
+              <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[color:var(--text-dim)] mb-3">Sample response</div>
+              <pre className="code text-[12px] !border-0 !bg-transparent !p-0"><Highlight code={`{
+  "id": 12,
+  "customerId": 1,
+  "customerName": "Alice Johnson",
+  "amount": 6500.00,
+  "merchant": "Big Spender Co",
+  "country": "BR",
+  "status": "REJECTED",
+  "riskScore": 100
+}`} /></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------- TESTING -------------------------------- */
+function Testing() {
+  const stats = [
+    { v: "44", k: "unit tests", d: "JUnit 5 · Mockito · AssertJ" },
+    { v: "1", k: "E2E integration", d: "Testcontainers · real Postgres" },
+    { v: "8", k: "strategy specs", d: "trigger / no-trigger / null / edge" },
+    { v: "100%", k: "rule coverage", d: "every weight, every threshold" },
+  ];
+  return (
+    <section className="relative py-28 border-t border-white/5">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10">
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <SectionHead
+              kicker="// testing"
+              title="Tests as documentation."
+              sub="Strategy specs nail down each rule's behavior. The Testcontainers IT spins up real Postgres and walks the full anonymous → analyst → admin path."
+            />
+            <pre className="code text-[12.5px]"><Highlight code={`# Fast unit tests — no Docker
+$ ./mvnw test
+[INFO] Tests run: 44, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+# Unit + Testcontainers IT — Docker required
+$ ./mvnw verify
+[INFO] FraudPipelineIT > anonymous_returns_401 PASSED
+[INFO] FraudPipelineIT > analyst_cannot_create_rule PASSED
+[INFO] FraudPipelineIT > ingest_then_alert_then_triage PASSED
+[INFO] BUILD SUCCESS`} /></pre>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            {stats.map((s, i) => (
+              <div key={i} className="panel rounded-2xl p-6">
+                <div className="font-display font-bold text-[44px] leading-none"
+                     style={{
+                       background: "linear-gradient(90deg, #4cc9ff, #b08cff)",
+                       WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent"
+                     }}>{s.v}</div>
+                <div className="mt-3 font-display font-semibold text-white text-[15px]">{s.k}</div>
+                <div className="mt-1 text-[13px] text-[color:var(--text-dim)]">{s.d}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------- FOOTER CTA --------------------------------- */
+function FooterCTA() {
+  return (
+    <section id="cta" className="relative py-28 border-t border-white/5 overflow-hidden">
+      <div className="absolute inset-0 grid-bg opacity-50"></div>
+      <div className="absolute inset-0" style={{ background: "radial-gradient(ellipse 50% 60% at 50% 50%, rgba(76,201,255,0.18), transparent 70%)" }}></div>
+      <div className="relative max-w-[900px] mx-auto px-6 lg:px-10 text-center">
+        <div className="inline-flex items-center gap-2 chip rounded-full px-3 py-1 text-[11px] font-mono uppercase tracking-[0.16em]">
+          MIT licensed · open source
+        </div>
+        <h2 className="mt-6 font-display font-bold text-[44px] sm:text-[60px] leading-[1.02] tracking-tight">
+          Clone it. Run it.<br/>
+          <span style={{
+            background: "linear-gradient(90deg, #4cc9ff, #b08cff)",
+            WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent"
+          }}>One docker compose up.</span>
+        </h2>
+        <p className="mt-5 text-[16px] text-[color:var(--text-dim)] max-w-[560px] mx-auto leading-relaxed">
+          The full source, Flyway migrations, seed data, Dockerfile and tests are on GitHub.
+          Read the code, fork the rules, swap Postgres for your own — it's all yours.
+        </p>
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+          <a href="#" className="btn-primary inline-flex items-center gap-2 font-semibold rounded-xl px-5 py-3.5 text-[14px]">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.8 10.9.6.1.8-.2.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2.9-.3 2-.4 3-.4s2.1.1 3 .4c2.3-1.5 3.3-1.2 3.3-1.2.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6 4.5-1.5 7.8-5.8 7.8-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+            View on GitHub
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 17L17 7M9 7h8v8"/></svg>
+          </a>
+          <a href="#" className="btn-ghost inline-flex items-center gap-2 font-medium rounded-xl px-5 py-3.5 text-[14px]">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            Open Swagger UI
+          </a>
+        </div>
+        <pre className="code mt-10 max-w-[640px] mx-auto text-left text-[13px]"><Highlight code={`$ git clone https://github.com/you/fraud-engine.git
+$ cd fraud-engine
+$ docker compose up --build
+# →  http://localhost:8080/dashboard`} /></pre>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------- FOOTER ------------------------------- */
+function Footer() {
+  return (
+    <footer className="border-t border-white/5 py-10">
+      <div className="max-w-[1280px] mx-auto px-6 lg:px-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div className="flex items-center gap-3">
+          <div className="w-7 h-7 rounded-md grid place-items-center" style={{ background: "linear-gradient(135deg, #0c1426, #0a1424)", border: "1px solid var(--border-strong)" }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L3 6v6c0 5 3.8 9.4 9 10 5.2-.6 9-5 9-10V6l-9-4z" stroke="#4cc9ff" strokeWidth="1.6"/>
+            </svg>
+          </div>
+          <div className="font-mono text-[12px] text-[color:var(--text-dim)]">
+            fraud.engine · built with spring boot 3.4, postgres 16, java 21
+          </div>
+        </div>
+        <div className="font-mono text-[11px] text-[color:var(--text-dim)] flex items-center gap-5">
+          <a href="#" className="hover:text-white transition">README</a>
+          <a href="#" className="hover:text-white transition">LICENSE</a>
+          <a href="#" className="hover:text-white transition">CHANGELOG</a>
+          <span>© 2026</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* ----------------------------------- APP --------------------------------- */
+function App() {
+  return (
+    <div className="relative">
+      <Navbar />
+      <Hero />
+      <Features />
+      <Architecture />
+      <Pipeline />
+      <RulesTable />
+      <ApiSnippets />
+      <Testing />
+      <FooterCTA />
+      <Footer />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

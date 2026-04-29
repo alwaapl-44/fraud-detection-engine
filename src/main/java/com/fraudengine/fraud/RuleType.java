@@ -1,0 +1,12 @@
+package com.fraudengine.fraud;
+
+public enum RuleType {
+    HIGH_AMOUNT,
+    VELOCITY,
+    BLOCKED_CUSTOMER,
+    NEW_CUSTOMER_HIGH_AMOUNT,
+    COUNTRY_MISMATCH,
+    DEVICE_CHANGE,
+    AMOUNT_SPIKE,
+    NEW_COUNTRY_FOR_CUSTOMER
+}

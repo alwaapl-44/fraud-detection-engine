@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Transactions - Fraud Engine')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Transactions</h1>
+
+        <form class="d-flex gap-2" method="get" th:action="@{/dashboard/transactions}">
+            <select class="form-select form-select-sm" name="status" onchange="this.form.submit()">
+                <option value="" th:selected="${statusFilter == null}">All statuses</option>
+                <option th:each="s : ${statuses}"
+                        th:value="${s}"
+                        th:text="${s}"
+                        th:selected="${statusFilter != null and statusFilter == s}">PENDING</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead><tr>
+                    <th>ID</th><th>Time</th><th>Customer</th><th class="text-end">Amount</th>
+                    <th>Merchant</th><th>Country</th><th>Score</th><th>Status</th><th></th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="t : ${transactions.content}">
+                    <td th:text="${t.id}">1</td>
+                    <td th:text="${#temporals.format(t.timestamp, 'yyyy-MM-dd HH:mm')}">2026-01-01 12:00</td>
+                    <td th:text="${t.customer.fullName}">Customer</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(t.amount, 1, 2)} + ' ' + ${t.currency}">0.00</td>
+                    <td th:text="${t.merchant}">Merchant</td>
+                    <td th:text="${t.country}">US</td>
+                    <td th:text="${t.riskScore}">0</td>
+                    <td><span class="badge" th:classappend="'status-' + ${t.status}" th:text="${t.status}">PENDING</span></td>
+                    <td><a class="btn btn-sm btn-outline-secondary" th:href="@{|/dashboard/transactions/${t.id}|}">Open</a></td>
+                </tr>
+                <tr th:if="${transactions.totalElements == 0}"><td colspan="9" class="text-center text-muted py-4">No transactions match this filter.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <nav class="mt-3" th:if="${transactions.totalPages > 1}">
+        <ul class="pagination pagination-sm mb-0">
+            <li class="page-item" th:classappend="${transactions.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/dashboard/transactions(page=${transactions.number - 1}, status=${statusFilter})}">Previous</a>
+            </li>
+            <li class="page-item disabled"><span class="page-link" th:text="|Page ${transactions.number + 1} of ${transactions.totalPages}|">Page 1</span></li>
+            <li class="page-item" th:classappend="${transactions.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/dashboard/transactions(page=${transactions.number + 1}, status=${statusFilter})}">Next</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

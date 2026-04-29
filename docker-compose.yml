@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fraud-engine-postgres
+    environment:
+      POSTGRES_DB: fraudengine
+      POSTGRES_USER: fraudengine
+      POSTGRES_PASSWORD: fraudengine
+    ports:
+      # Mapped to 5433 on the host to avoid clashing with a local Postgres install on 5432.
+      # The app container connects on the internal Docker network (postgres:5432), so the
+      # host port mapping is only relevant if you want to inspect the DB with psql/IDE.
+      - "5433:5432"
+    volumes:
+      - fraud_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fraudengine -d fraudengine"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fraud-engine:latest
+    container_name: fraud-engine-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/fraudengine
+      DB_USERNAME: fraudengine
+      DB_PASSWORD: fraudengine
+      JAVA_OPTS: "-XX:MaxRAMPercentage=75"
+    ports:
+      - "8080:8080"
+
+volumes:
+  fraud_pgdata:

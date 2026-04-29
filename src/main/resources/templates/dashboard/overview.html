@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Overview - Fraud Engine')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <h1 class="h3 mb-4">Overview</h1>
+
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-md-3">
+            <div class="card stat-card"><div class="card-body">
+                <div class="stat-label">Total transactions</div>
+                <div class="stat-value" th:text="${summary.totalTransactions}">0</div>
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <div class="card stat-card stat-warning"><div class="card-body">
+                <div class="stat-label">Flagged</div>
+                <div class="stat-value" th:text="${summary.transactionsByStatus['FLAGGED']}">0</div>
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <div class="card stat-card stat-danger"><div class="card-body">
+                <div class="stat-label">Rejected</div>
+                <div class="stat-value" th:text="${summary.transactionsByStatus['REJECTED']}">0</div>
+            </div></div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <div class="card stat-card stat-primary"><div class="card-body">
+                <div class="stat-label">Open alerts</div>
+                <div class="stat-value" th:text="${summary.openAlerts}">0</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card score-card"><div class="card-body">
+                <div class="stat-label">Avg risk score</div>
+                <div class="stat-value" th:text="${summary.averageRiskScore}">0.00</div>
+                <div class="text-muted small">Max <span th:text="${summary.maxRiskScore}">0</span></div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card score-card"><div class="card-body">
+                <div class="stat-label">High severity</div>
+                <div class="stat-value" th:text="${summary.alertsBySeverity['HIGH']}">0</div>
+                <div class="text-muted small">alerts</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card score-card"><div class="card-body">
+                <div class="stat-label">Medium severity</div>
+                <div class="stat-value" th:text="${summary.alertsBySeverity['MEDIUM']}">0</div>
+                <div class="text-muted small">alerts</div>
+            </div></div>
+        </div>
+        <div class="col-md-3">
+            <div class="card score-card"><div class="card-body">
+                <div class="stat-label">Low severity</div>
+                <div class="stat-value" th:text="${summary.alertsBySeverity['LOW']}">0</div>
+                <div class="text-muted small">alerts</div>
+            </div></div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-header">Top triggered rules</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center"
+                        th:each="rule : ${summary.topTriggeredRules}">
+                        <span>
+                            <strong th:text="${rule.ruleName}">rule</strong>
+                            <span class="text-muted small ms-2" th:text="${rule.ruleType}">TYPE</span>
+                        </span>
+                        <span class="badge bg-secondary" th:text="${rule.count}">0</span>
+                    </li>
+                    <li class="list-group-item text-muted text-center"
+                        th:if="${#lists.isEmpty(summary.topTriggeredRules)}">No rule has fired yet.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>Recent alerts</span>
+                    <a class="small" th:href="@{/dashboard/alerts}">View all</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex justify-content-between align-items-center" th:each="a : ${recentAlerts}">
+                        <span>
+                            <a th:href="@{|/dashboard/alerts/${a.id}|}" th:text="|#${a.id} ${a.transaction.customer.fullName}|">#1 Customer</a>
+                            <span class="text-muted small ms-2" th:text="${a.triggeredRules}">rules</span>
+                        </span>
+                        <span class="badge" th:classappend="'sev-' + ${a.severity}" th:text="${a.severity}">HIGH</span>
+                    </li>
+                    <li class="list-group-item text-center text-muted" th:if="${#lists.isEmpty(recentAlerts)}">No alerts yet.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span>Recent transactions</span>
+            <a class="small" th:href="@{/dashboard/transactions}">View all</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+                <thead><tr>
+                    <th>ID</th><th>Time</th><th>Customer</th><th class="text-end">Amount</th>
+                    <th>Merchant</th><th>Country</th><th>Score</th><th>Status</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="t : ${recentTransactions}">
+                    <td th:text="${t.id}">1</td>
+                    <td th:text="${#temporals.format(t.timestamp, 'yyyy-MM-dd HH:mm')}">2026-01-01 12:00</td>
+                    <td th:text="${t.customer.fullName}">Customer</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(t.amount, 1, 2)} + ' ' + ${t.currency}">0.00</td>
+                    <td th:text="${t.merchant}">Merchant</td>
+                    <td th:text="${t.country}">US</td>
+                    <td th:text="${t.riskScore}">0</td>
+                    <td><span class="badge" th:classappend="'status-' + ${t.status}" th:text="${t.status}">PENDING</span></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(recentTransactions)}"><td colspan="8" class="text-center text-muted">No transactions yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

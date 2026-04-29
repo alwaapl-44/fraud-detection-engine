@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Transaction detail - Fraud Engine')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex align-items-center mb-3">
+        <a class="text-decoration-none me-2" th:href="@{/dashboard/transactions}">&larr; Transactions</a>
+        <h1 class="h3 mb-0" th:text="|Transaction #${transaction.id}|">Transaction</h1>
+        <span class="badge ms-3" th:classappend="'status-' + ${transaction.status}" th:text="${transaction.status}">PENDING</span>
+        <span class="badge bg-light text-dark ms-2" th:text="|score ${transaction.riskScore}|">score 0</span>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card mb-3">
+                <div class="card-header">Details</div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4">Customer</dt>
+                        <dd class="col-sm-8" th:text="${transaction.customer.fullName} + ' (' + ${transaction.customer.email} + ')'">Name</dd>
+
+                        <dt class="col-sm-4">Customer status</dt>
+                        <dd class="col-sm-8" th:text="${transaction.customer.status}">ACTIVE</dd>
+
+                        <dt class="col-sm-4">Home country</dt>
+                        <dd class="col-sm-8" th:text="${transaction.customer.country}">US</dd>
+
+                        <dt class="col-sm-4">Amount</dt>
+                        <dd class="col-sm-8" th:text="${#numbers.formatDecimal(transaction.amount, 1, 2)} + ' ' + ${transaction.currency}">0.00</dd>
+
+                        <dt class="col-sm-4">Merchant</dt>
+                        <dd class="col-sm-8" th:text="${transaction.merchant}">Merchant</dd>
+
+                        <dt class="col-sm-4">Country</dt>
+                        <dd class="col-sm-8" th:text="${transaction.country}">US</dd>
+
+                        <dt class="col-sm-4">IP address</dt>
+                        <dd class="col-sm-8" th:text="${transaction.ipAddress} ?: '—'">—</dd>
+
+                        <dt class="col-sm-4">Device id</dt>
+                        <dd class="col-sm-8" th:text="${transaction.deviceId} ?: '—'">—</dd>
+
+                        <dt class="col-sm-4">Timestamp</dt>
+                        <dd class="col-sm-8" th:text="${#temporals.format(transaction.timestamp, 'yyyy-MM-dd HH:mm:ss')}">2026-01-01 12:00:00</dd>
+
+                        <dt class="col-sm-4">Risk score</dt>
+                        <dd class="col-sm-8"><strong th:text="${transaction.riskScore}">0</strong> / 100</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card mb-3">
+                <div class="card-header">Triggered rules</div>
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item" th:each="e : ${evaluations}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong th:text="${e.rule.name}">rule</strong>
+                            <span class="badge bg-secondary" th:text="|+${e.rule.weight}|">+0</span>
+                        </div>
+                        <div class="text-muted small" th:text="${e.rule.ruleType}">TYPE</div>
+                        <div class="text-muted small" th:text="${e.rule.description}">description</div>
+                    </li>
+                    <li class="list-group-item text-muted text-center" th:if="${#lists.isEmpty(evaluations)}">
+                        No rules fired for this transaction.
+                    </li>
+                </ul>
+            </div>
+
+            <div class="card" th:if="${alert != null}">
+                <div class="card-header">Linked alert</div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <a th:href="@{|/dashboard/alerts/${alert.id}|}" th:text="|Alert #${alert.id}|">Alert</a>
+                        <span class="badge" th:classappend="'sev-' + ${alert.severity}" th:text="${alert.severity}">HIGH</span>
+                    </div>
+                    <div class="text-muted small">
+                        Status: <span class="badge bg-secondary" th:text="${alert.status}">NEW</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
