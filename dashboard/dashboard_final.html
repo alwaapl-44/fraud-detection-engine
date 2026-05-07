@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Daikibo Telemetry — Down Time Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-0: #0a0a0c;
+    --bg-1: #111114;
+    --bg-2: #16161b;
+    --bg-3: #1d1d23;
+    --line: rgba(212, 175, 110, 0.14);
+    --line-2: rgba(255,255,255,0.06);
+    --gold-1: #e7c98a;
+    --gold-2: #d4af6e;
+    --gold-3: #a98246;
+    --gold-soft: rgba(212, 175, 110, 0.14);
+    --text-0: #f4ead6;
+    --text-1: #c9bfa8;
+    --text-2: #8a8474;
+    --danger: #c97a5a;
+    --good: #6fa68a;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg-0); }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--text-0);
+    -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(1100px 600px at 12% -10%, rgba(212,175,110,0.10), transparent 60%),
+      radial-gradient(900px 500px at 110% 20%, rgba(212,175,110,0.06), transparent 55%),
+      var(--bg-0);
+  }
+
+  .page {
+    width: 1480px;
+    margin: 0 auto;
+    padding: 44px 48px 56px;
+  }
+
+  /* ===== Header ===== */
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 26px;
+    margin-bottom: 28px;
+  }
+  .brand-row { display: flex; align-items: center; gap: 18px; }
+  .logo {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--gold-1), var(--gold-3));
+    display: grid; place-items: center;
+    box-shadow: 0 8px 22px rgba(212,175,110,0.22);
+    color: #1a130a; font-weight: 800; font-size: 20px;
+    font-family: 'Playfair Display', serif;
+  }
+  .brand-text .eyebrow {
+    font-size: 11px; letter-spacing: 3px; color: var(--text-2); text-transform: uppercase;
+  }
+  .brand-text h1 {
+    margin: 4px 0 0; font-family: 'Playfair Display', serif;
+    font-size: 34px; letter-spacing: 1px;
+    background: linear-gradient(180deg, #f6e9c8 0%, var(--gold-2) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .head-meta { text-align: right; color: var(--text-2); font-size: 12px; line-height: 1.7; }
+  .head-meta .pill {
+    display: inline-block; padding: 6px 12px; border: 1px solid var(--line);
+    border-radius: 999px; color: var(--gold-1); font-size: 11px; letter-spacing: 1.4px;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+
+  /* ===== KPI Row ===== */
+  .kpis {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 22px;
+  }
+  .kpi {
+    position: relative;
+    background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 24px;
+    overflow: hidden;
+  }
+  .kpi::before {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(400px 120px at 100% 0%, rgba(212,175,110,0.08), transparent 60%);
+    pointer-events: none;
+  }
+  .kpi .label {
+    font-size: 11px; color: var(--text-2); letter-spacing: 2.4px; text-transform: uppercase;
+  }
+  .kpi .value {
+    font-family: 'Playfair Display', serif;
+    font-size: 38px; line-height: 1.1; margin-top: 8px;
+    background: linear-gradient(180deg, #f6e9c8 0%, var(--gold-2) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .kpi .sub { margin-top: 6px; font-size: 12px; color: var(--text-1); }
+  .kpi .sub strong { color: var(--gold-1); font-weight: 600; }
+  .kpi .corner-icon {
+    position: absolute; top: 18px; right: 18px;
+    width: 36px; height: 36px; border-radius: 10px;
+    border: 1px solid var(--line);
+    display: grid; place-items: center; color: var(--gold-1); font-size: 16px;
+    background: rgba(212,175,110,0.04);
+  }
+
+  /* ===== Main grid ===== */
+  .grid {
+    display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px;
+  }
+
+  .card {
+    background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px 26px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(700px 220px at 0% 0%, rgba(212,175,110,0.06), transparent 60%),
+      radial-gradient(500px 260px at 100% 100%, rgba(212,175,110,0.04), transparent 60%);
+    pointer-events: none;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;
+  }
+  .card h2 {
+    margin: 0; font-size: 17px; font-weight: 600; letter-spacing: 0.6px; color: var(--text-0);
+  }
+  .card .sublabel {
+    color: var(--text-2); font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase;
+    border-radius: 999px; border: 1px solid var(--line); color: var(--gold-1);
+    background: rgba(212,175,110,0.05);
+  }
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold-1);
+    box-shadow: 0 0 0 4px rgba(212,175,110,0.18); }
+
+  .filter-note {
+    font-size: 12px; color: var(--text-2); margin-top: 4px;
+  }
+  .filter-note b { color: var(--gold-1); font-weight: 600; }
+
+  .chart-wrap { height: 360px; margin-top: 8px; }
+  .chart-wrap.tall { height: 400px; }
+
+  /* ===== Bottom row ===== */
+  .row-2 { margin-top: 20px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+
+  /* Factory ranking list */
+  .rank-list { margin-top: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .rank {
+    display: grid; grid-template-columns: 28px 1fr auto; align-items: center;
+    gap: 14px; padding: 10px 14px;
+    border: 1px solid var(--line-2); border-radius: 12px;
+    background: rgba(255,255,255,0.015);
+  }
+  .rank.selected {
+    border-color: var(--gold-2);
+    background: linear-gradient(90deg, rgba(212,175,110,0.10), rgba(212,175,110,0.02));
+    box-shadow: 0 0 0 1px rgba(212,175,110,0.25), 0 12px 30px rgba(0,0,0,0.4);
+  }
+  .rank .num {
+    width: 26px; height: 26px; border-radius: 8px;
+    display: grid; place-items: center;
+    font-family: 'Playfair Display', serif; font-weight: 700;
+    color: var(--gold-1); border: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .rank .body { display: flex; flex-direction: column; gap: 6px; }
+  .rank .name { font-size: 13px; color: var(--text-0); font-weight: 500; }
+  .rank .meter {
+    height: 6px; border-radius: 999px; background: rgba(255,255,255,0.05); overflow: hidden;
+  }
+  .rank .meter span {
+    display: block; height: 100%;
+    background: linear-gradient(90deg, var(--gold-3), var(--gold-1));
+  }
+  .rank .v {
+    font-family: 'Playfair Display', serif; font-size: 18px; color: var(--gold-1);
+  }
+  .rank .v small { font-size: 11px; color: var(--text-2); margin-left: 4px; letter-spacing: 1px; }
+
+  /* Donut summary */
+  .donut-wrap {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center;
+    margin-top: 12px;
+  }
+  .donut-box { position: relative; height: 200px; }
+  .donut-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .donut-center .pct {
+    font-family: 'Playfair Display', serif; font-size: 32px;
+    background: linear-gradient(180deg, #f6e9c8, var(--gold-2));
+    -webkit-background-clip: text; color: transparent;
+  }
+  .donut-center .lbl { font-size: 10px; letter-spacing: 2px; color: var(--text-2); text-transform: uppercase; }
+  .donut-list { display: flex; flex-direction: column; gap: 10px; }
+  .legend-item {
+    display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-1);
+  }
+  .legend-item .swatch {
+    width: 10px; height: 10px; border-radius: 3px;
+  }
+
+  /* Footer */
+  .footer {
+    margin-top: 26px; display: flex; justify-content: space-between;
+    color: var(--text-2); font-size: 11px; letter-spacing: 1.6px; text-transform: uppercase;
+    border-top: 1px solid var(--line); padding-top: 18px;
+  }
+  .footer .insight { color: var(--gold-1); letter-spacing: 0.4px; text-transform: none; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="page" id="page">
+
+  <!-- Header -->
+  <div class="head">
+    <div class="brand-row">
+      <div class="logo">D</div>
+      <div class="brand-text">
+        <div class="eyebrow">Daikibo Industrial · Telemetry Intelligence</div>
+        <h1>Down Time Analytics Dashboard</h1>
+      </div>
+    </div>
+    <div class="head-meta">
+      <div class="pill">Reporting Period · May 2021</div>
+      <div>4 Factories &nbsp;·&nbsp; 9 Machine Types &nbsp;·&nbsp; 36 Devices</div>
+      <div>Last refresh · Live · Source: unified telemetry feed</div>
+    </div>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="kpis">
+    <div class="kpi">
+      <div class="label">Total Down Time</div>
+      <div class="value" id="kpi-total">— min</div>
+      <div class="sub"><strong id="kpi-total-h">— hrs</strong> across all factories</div>
+      <div class="corner-icon">⏱</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Fleet Uptime</div>
+      <div class="value" id="kpi-uptime">—%</div>
+      <div class="sub">healthy messages over the month</div>
+      <div class="corner-icon">✓</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Worst Factory</div>
+      <div class="value" id="kpi-worst" style="font-size: 26px;">—</div>
+      <div class="sub"><strong id="kpi-worst-min">— min</strong> downtime</div>
+      <div class="corner-icon">!</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Unhealthy Events</div>
+      <div class="value" id="kpi-events">—</div>
+      <div class="sub">10-minute windows of failure</div>
+      <div class="corner-icon">⚠</div>
+    </div>
+  </div>
+
+  <!-- Main grid: factory chart + selected device chart -->
+  <div class="grid">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="sublabel">Sheet 1 · Bar Chart</div>
+          <h2>Down Time per Factory</h2>
+        </div>
+        <span class="badge"><span class="dot"></span> click to filter</span>
+      </div>
+      <div class="filter-note">Selected factory drives the chart on the right. Currently viewing: <b id="sel-name">—</b></div>
+      <div class="chart-wrap tall"><canvas id="chartFactory"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="sublabel">Sheet 2 · Bar Chart · Filtered</div>
+          <h2>Down Time per Device Type</h2>
+        </div>
+        <span class="badge"><span class="dot"></span> <span id="filter-tag">filtered</span></span>
+      </div>
+      <div class="filter-note">Showing machines that broke in <b id="sel-name-2">—</b></div>
+      <div class="chart-wrap tall"><canvas id="chartDevice"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Secondary row -->
+  <div class="row-2">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="sublabel">Factory Ranking</div>
+          <h2>Down Time Leaderboard</h2>
+        </div>
+        <span class="badge"><span class="dot"></span> May 2021</span>
+      </div>
+      <div class="rank-list" id="rankList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="sublabel">Fleet Health Composition</div>
+          <h2>Healthy vs Unhealthy</h2>
+        </div>
+        <span class="badge"><span class="dot"></span> 160,704 msgs</span>
+      </div>
+      <div class="donut-wrap">
+        <div class="donut-box">
+          <canvas id="chartDonut"></canvas>
+          <div class="donut-center">
+            <div class="pct" id="donutPct">—</div>
+            <div class="lbl">Uptime</div>
+          </div>
+        </div>
+        <div class="donut-list">
+          <div class="legend-item"><span class="swatch" style="background: linear-gradient(135deg,#e7c98a,#a98246);"></span>Healthy messages <b style="margin-left:auto; color:var(--gold-1);" id="legend-healthy">—</b></div>
+          <div class="legend-item"><span class="swatch" style="background:#3a3a40;"></span>Unhealthy messages <b style="margin-left:auto; color:var(--text-0);" id="legend-unhealthy">—</b></div>
+          <div class="legend-item" style="margin-top:8px; color:var(--text-2);">
+            <span class="swatch" style="background:transparent; border:1px dashed var(--line);"></span>
+            Each unhealthy ping = <b style="margin-left:auto; color:var(--gold-1);">10 min downtime</b>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>© Daikibo · Operations Intelligence</div>
+    <div class="insight" id="insight">Insight · —</div>
+    <div>Confidential · Internal Use</div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  "factory_downtime_minutes": {
+    "Meiyo (Tokyo)": 110,
+    "Seiko (Osaka)": 480,
+    "Berlin": 20,
+    "Shenzhen": 420
+  },
+  "device_downtime_minutes_total": {
+    "LaserCutter": 430,
+    "HeavyDutyDrill": 70,
+    "LaserWelder": 480,
+    "Furnace": 20,
+    "SpotWelder": 10,
+    "CNC": 10,
+    "ConveyorBelt": 10
+  },
+  "factory_device_downtime_minutes": {
+    "Meiyo (Tokyo)": {
+      "LaserCutter": 40,
+      "HeavyDutyDrill": 70
+    },
+    "Seiko (Osaka)": {
+      "LaserWelder": 480
+    },
+    "Berlin": {
+      "Furnace": 20
+    },
+    "Shenzhen": {
+      "LaserCutter": 390,
+      "SpotWelder": 10,
+      "CNC": 10,
+      "ConveyorBelt": 10
+    }
+  },
+  "all_device_types": [
+    "LaserWelder",
+    "LaserCutter",
+    "HeavyDutyDrill",
+    "Furnace",
+    "SpotWelder",
+    "CNC",
+    "ConveyorBelt"
+  ],
+  "worst_factory": {
+    "name": "Seiko (Osaka)",
+    "minutes": 480
+  },
+  "totals": {
+    "total_messages": 160704,
+    "total_unhealthy": 103,
+    "total_downtime_min": 1030,
+    "total_downtime_hours": 17.2,
+    "uptime_pct": 99.94,
+    "unique_devices": 36
+  },
+  "status_breakdown": {
+    "healthy": 160601,
+    "unhealthy": 103
+  }
+};
+
+// ===== Globals =====
+const GOLD_1 = '#e7c98a';
+const GOLD_2 = '#d4af6e';
+const GOLD_3 = '#a98246';
+const FAINT  = 'rgba(212,175,110,0.18)';
+const GRID_C = 'rgba(255,255,255,0.04)';
+const TICK_C = '#8a8474';
+
+// Selected factory (highlight worst by default)
+let selected = DATA.worst_factory.name;
+
+// ===== KPIs =====
+document.getElementById('kpi-total').textContent  = DATA.totals.total_downtime_min.toLocaleString() + ' min';
+document.getElementById('kpi-total-h').textContent = DATA.totals.total_downtime_hours + ' hrs';
+document.getElementById('kpi-uptime').textContent = DATA.totals.uptime_pct.toFixed(2) + '%';
+document.getElementById('kpi-worst').textContent  = DATA.worst_factory.name;
+document.getElementById('kpi-worst-min').textContent = DATA.worst_factory.minutes + ' min';
+document.getElementById('kpi-events').textContent = DATA.totals.total_unhealthy.toLocaleString();
+document.getElementById('legend-healthy').textContent = DATA.status_breakdown.healthy.toLocaleString();
+document.getElementById('legend-unhealthy').textContent = DATA.status_breakdown.unhealthy.toLocaleString();
+document.getElementById('donutPct').textContent = DATA.totals.uptime_pct.toFixed(2) + '%';
+document.getElementById('insight').textContent =
+  `Insight · ${DATA.worst_factory.name} accounted for ${DATA.worst_factory.minutes} min of downtime — driven by the LaserWelder line.`;
+
+// ===== Helpers =====
+function makeGoldGradient(ctx, area) {
+  if (!area) return GOLD_2;
+  const g = ctx.createLinearGradient(0, area.top, 0, area.bottom);
+  g.addColorStop(0, '#f4dfae');
+  g.addColorStop(1, '#8a6a35');
+  return g;
+}
+
+const tooltipStyle = {
+  enabled: true,
+  backgroundColor: '#0d0d11',
+  borderColor: 'rgba(212,175,110,0.4)',
+  borderWidth: 1,
+  titleColor: '#f4ead6',
+  bodyColor: '#c9bfa8',
+  padding: 12,
+  displayColors: false,
+  cornerRadius: 8,
+  titleFont: { family: 'Inter', weight: '600' },
+  bodyFont: { family: 'Inter' },
+};
+
+const axisCommon = {
+  grid: { color: GRID_C, drawTicks: false },
+  border: { display: false },
+  ticks: { color: TICK_C, font: { family: 'Inter', size: 11 }, padding: 10 },
+};
+
+// ===== Factory chart =====
+const factoryLabels  = Object.keys(DATA.factory_downtime_minutes);
+const factoryValues  = factoryLabels.map(k => DATA.factory_downtime_minutes[k]);
+const factoryCtx = document.getElementById('chartFactory').getContext('2d');
+
+const factoryChart = new Chart(factoryCtx, {
+  type: 'bar',
+  data: {
+    labels: factoryLabels,
+    datasets: [{
+      label: 'Down time (min)',
+      data: factoryValues,
+      borderRadius: 10,
+      borderSkipped: false,
+      backgroundColor: ctx => {
+        const isSel = factoryLabels[ctx.dataIndex] === selected;
+        const area  = ctx.chart.chartArea;
+        if (!area) return GOLD_2;
+        const g = ctx.chart.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+        if (isSel) {
+          g.addColorStop(0, '#fce7b8');
+          g.addColorStop(1, '#a07a3a');
+        } else {
+          g.addColorStop(0, 'rgba(212,175,110,0.45)');
+          g.addColorStop(1, 'rgba(80,60,30,0.45)');
+        }
+        return g;
+      },
+      borderColor: ctx => factoryLabels[ctx.dataIndex] === selected ? GOLD_1 : 'transparent',
+      borderWidth: ctx => factoryLabels[ctx.dataIndex] === selected ? 2 : 0,
+      hoverBackgroundColor: ctx => '#f4dfae',
+    }],
+  },
+  options: {
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { ...tooltipStyle, callbacks: {
+        title: items => items[0].label,
+        label: ctx => `Down time: ${ctx.parsed.y} min  (${(ctx.parsed.y/60).toFixed(1)} hrs)`,
+      }},
+    },
+    scales: {
+      x: { ...axisCommon, grid: { display: false } },
+      y: { ...axisCommon, beginAtZero: true,
+        ticks: { ...axisCommon.ticks, callback: v => v + ' min' } },
+    },
+  },
+  plugins: [{
+    id: 'datalabels',
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      chart.getDatasetMeta(0).data.forEach((bar, i) => {
+        const v = chart.data.datasets[0].data[i];
+        const isSel = chart.data.labels[i] === selected;
+        ctx.save();
+        ctx.font = '600 13px Inter';
+        ctx.fillStyle = isSel ? '#f6e9c8' : '#c9bfa8';
+        ctx.textAlign = 'center';
+        ctx.fillText(v + ' min', bar.x, bar.y - 10);
+        ctx.restore();
+      });
+    }
+  }],
+});
+
+// ===== Device chart (filtered by selected factory) =====
+const deviceCtx = document.getElementById('chartDevice').getContext('2d');
+const deviceChart = new Chart(deviceCtx, {
+  type: 'bar',
+  data: { labels: [], datasets: [{ label: 'Down time (min)', data: [], borderRadius: 10, borderSkipped: false }] },
+  options: {
+    indexAxis: 'y',
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { ...tooltipStyle, callbacks: {
+        title: items => items[0].label,
+        label: ctx => `Down time: ${ctx.parsed.x} min  (${(ctx.parsed.x/60).toFixed(1)} hrs)`,
+      }},
+    },
+    scales: {
+      x: { ...axisCommon, beginAtZero: true,
+        ticks: { ...axisCommon.ticks, callback: v => v + ' min' } },
+      y: { ...axisCommon, grid: { display: false } },
+    },
+  },
+  plugins: [{
+    id: 'datalabels-h',
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      chart.getDatasetMeta(0).data.forEach((bar, i) => {
+        const v = chart.data.datasets[0].data[i];
+        ctx.save();
+        ctx.font = '600 12px Inter';
+        ctx.fillStyle = '#f6e9c8';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(v + ' min', bar.x + 8, bar.y);
+        ctx.restore();
+      });
+    }
+  }],
+});
+
+function refreshDeviceChart() {
+  const map = DATA.factory_device_downtime_minutes[selected] || {};
+  const sorted = Object.entries(map).sort((a,b) => b[1]-a[1]);
+  const labels = sorted.map(e => e[0]);
+  const values = sorted.map(e => e[1]);
+
+  deviceChart.data.labels = labels;
+  deviceChart.data.datasets[0].data = values;
+  deviceChart.data.datasets[0].backgroundColor = ctx => {
+    const area = ctx.chart.chartArea;
+    if (!area) return GOLD_2;
+    const g = ctx.chart.ctx.createLinearGradient(area.left, 0, area.right, 0);
+    g.addColorStop(0, '#a98246');
+    g.addColorStop(1, '#fce7b8');
+    return g;
+  };
+  deviceChart.update();
+
+  document.getElementById('sel-name').textContent  = selected;
+  document.getElementById('sel-name-2').textContent = selected;
+  document.getElementById('filter-tag').textContent = 'filter: ' + selected;
+}
+refreshDeviceChart();
+
+// Click handler — selecting a factory bar updates the right chart
+factoryCtx.canvas.onclick = (evt) => {
+  const els = factoryChart.getElementsAtEventForMode(evt, 'nearest', { intersect: true }, true);
+  if (els.length) {
+    selected = factoryLabels[els[0].index];
+    factoryChart.update();
+    refreshDeviceChart();
+    buildRankList();
+  }
+};
+
+// ===== Ranking list =====
+function buildRankList() {
+  const sorted = Object.entries(DATA.factory_downtime_minutes).sort((a,b) => b[1]-a[1]);
+  const max = sorted[0][1];
+  const root = document.getElementById('rankList');
+  root.innerHTML = '';
+  sorted.forEach(([name, v], i) => {
+    const div = document.createElement('div');
+    div.className = 'rank' + (name === selected ? ' selected' : '');
+    div.innerHTML = `
+      <div class="num">0${i+1}</div>
+      <div class="body">
+        <div class="name">${name}</div>
+        <div class="meter"><span style="width:${(v/max*100).toFixed(1)}%"></span></div>
+      </div>
+      <div class="v">${v}<small>min</small></div>
+    `;
+    root.appendChild(div);
+  });
+}
+buildRankList();
+
+// ===== Donut =====
+new Chart(document.getElementById('chartDonut').getContext('2d'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Healthy', 'Unhealthy'],
+    datasets: [{
+      data: [DATA.status_breakdown.healthy, DATA.status_breakdown.unhealthy],
+      backgroundColor: (ctx) => {
+        const area = ctx.chart.chartArea;
+        if (!area) return [GOLD_2, '#3a3a40'];
+        const g = ctx.chart.ctx.createLinearGradient(area.left, area.top, area.right, area.bottom);
+        g.addColorStop(0, '#f4dfae');
+        g.addColorStop(1, '#8a6a35');
+        return [g, '#3a3a40'];
+      },
+      borderColor: '#0a0a0c',
+      borderWidth: 3,
+      cutout: '74%',
+    }],
+  },
+  options: {
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: tooltipStyle },
+  },
+});
+</script>
+</body>
+</html>

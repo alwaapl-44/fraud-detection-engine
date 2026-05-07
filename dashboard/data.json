@@ -1,0 +1,60 @@
+{
+  "factory_downtime_minutes": {
+    "Meiyo (Tokyo)": 110,
+    "Seiko (Osaka)": 480,
+    "Berlin": 20,
+    "Shenzhen": 420
+  },
+  "device_downtime_minutes_total": {
+    "LaserCutter": 430,
+    "HeavyDutyDrill": 70,
+    "LaserWelder": 480,
+    "Furnace": 20,
+    "SpotWelder": 10,
+    "CNC": 10,
+    "ConveyorBelt": 10
+  },
+  "factory_device_downtime_minutes": {
+    "Meiyo (Tokyo)": {
+      "LaserCutter": 40,
+      "HeavyDutyDrill": 70
+    },
+    "Seiko (Osaka)": {
+      "LaserWelder": 480
+    },
+    "Berlin": {
+      "Furnace": 20
+    },
+    "Shenzhen": {
+      "LaserCutter": 390,
+      "SpotWelder": 10,
+      "CNC": 10,
+      "ConveyorBelt": 10
+    }
+  },
+  "all_device_types": [
+    "LaserWelder",
+    "LaserCutter",
+    "HeavyDutyDrill",
+    "Furnace",
+    "SpotWelder",
+    "CNC",
+    "ConveyorBelt"
+  ],
+  "worst_factory": {
+    "name": "Seiko (Osaka)",
+    "minutes": 480
+  },
+  "totals": {
+    "total_messages": 160704,
+    "total_unhealthy": 103,
+    "total_downtime_min": 1030,
+    "total_downtime_hours": 17.2,
+    "uptime_pct": 99.94,
+    "unique_devices": 36
+  },
+  "status_breakdown": {
+    "healthy": 160601,
+    "unhealthy": 103
+  }
+}
